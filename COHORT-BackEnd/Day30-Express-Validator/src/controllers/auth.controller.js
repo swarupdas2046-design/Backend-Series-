@@ -20,3 +20,15 @@ export const registerController = asyncHandler(async (req, res) => {
     .status(201)
     .json(new ApiResponse("User registered successfully", newUser));
 });
+
+export const loginController = asyncHandler(async (req, res) => {
+  const { email, password } = req.body;
+
+  const isExisted = await userModel.findOne({ email });
+
+  if (!isExisted) throw new ApiError(401, "Invalid Credentials");
+
+  if (!isExisted.comparePassword(password)) throw new ApiError(401, "Invalid Credentials");
+
+  return res.status(200).json(new ApiResponse("User Login SuccessFully"));
+});
