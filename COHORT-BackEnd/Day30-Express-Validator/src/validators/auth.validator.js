@@ -70,6 +70,7 @@ export const loginValidator = [
       minSymbols: 1,
     })
     .withMessage(
-      "Password must contain at least one uppercase, one lowercase, one number and one special character",
+      "Please enter a strong password"
+      // "Password must contain at least one uppercase, one lowercase, one number and one special character",
     ),
 ];
