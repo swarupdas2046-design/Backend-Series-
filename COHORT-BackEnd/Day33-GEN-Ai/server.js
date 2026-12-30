@@ -63,7 +63,7 @@ const emailTool = tool(
 
 const agent = createAgent({
     model,
-    tools: [emailTool, webSearchTool]
+    tools: [emailTool, webSearchTool],
 })
 
 
