@@ -5,6 +5,21 @@ import { ChatGoogle } from "@langchain/google/node";
 import * as z from 'zod'
 import sendEmail from './email.service.js';
 
+import {tavily} from '@tavily/core'
+
+const tvly = tavily({ apiKey: process.env.TAVLY_API_KEY });
+
+const SearchFunction = async ({ query }) => {
+    const response = await tvly.search(query, { includeAnswer: true, maxResults: 5 });
+    return JSON.stringify({
+        answer: response.answer,
+        results: response.results
+    });
+}
+// const response = await tvly.search("Today's weather in Kolkata");
+
+// console.log(SearchFunction());
+
 
 const model = new ChatGoogle({
   model: "gemini-3.5-flash-lite",
@@ -17,6 +32,18 @@ const Readline = r.createInterface({
 })
 
 const messageHistory = []
+
+
+const webSearchTool = tool(
+    SearchFunction,
+    {
+        name: "web-search-tool",
+        description: "A tool for performing web searches. It takes a single parameter: 'query' (the search query).",
+        schema: z.object({
+            query: z.string().describe("The search query")
+        })
+    }
+)
 
 
 const emailTool = tool(
@@ -32,10 +59,11 @@ const emailTool = tool(
     }
 )
 
+
+
 const agent = createAgent({
     model,
-    tools: [emailTool],
-
+    tools: [emailTool, webSearchTool]
 })
 
 
